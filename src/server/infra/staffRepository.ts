@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { Staff, Condition } from "../domain/staff.ts"
 import type { IStaffRepository } from "../domain/staffService.ts"
 import { Kv } from "./kv.ts"

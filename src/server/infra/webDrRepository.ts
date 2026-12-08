@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { WebDr } from "../domain/webDr.ts"
 import type { IWebDrRepository } from "../domain/webDrService.ts"
 import { Kv } from "./kv.ts"

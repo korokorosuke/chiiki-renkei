@@ -1,4 +1,4 @@
-/// <reference lib="deno.unstable" />
+import type { KvListSelector } from "@deno/kv"
 import type { ReferralTo, Condition } from "../domain/referralto.ts"
 import type { IReferralToRepository } from "../domain/referraltoService.ts"
 import { FacilityRepository } from "./facilityRepository.ts"
@@ -104,7 +104,7 @@ export class ReferralToRepository implements IReferralToRepository {
         return undefined;
     }
 
-    private buildCondition(cond: Condition): Deno.KvListSelector {
+    private buildCondition(cond: Condition): KvListSelector {
         if(cond.patientId){
             return {prefix: [this.base, this.KEY3, cond.patientId]};
         }else{

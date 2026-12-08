@@ -1,14 +1,14 @@
-/// <reference lib="deno.unstable" />
+import { type Kv as DenoKv, openKv } from "@deno/kv"
 import type { Database } from "./database.ts"
 import { PRODUCTION_TYPE, DEV, DB_KV_URL_KEY } from "../settings.ts"
 
 
 export class Kv implements Database{
-    private kv?: Deno.Kv
+    private kv?: DenoKv
 
     static test = false
 
-    async open(): Promise<Deno.Kv> {
+    async open(): Promise<DenoKv> {
         if(Kv.test){
             return this.openTest();
         }
@@ -20,29 +20,29 @@ export class Kv implements Database{
         }
 
         if(path && path !== ""){
-          this.kv = await Deno.openKv(path);
+          this.kv = await openKv(path);
         }else{
-          this.kv = await Deno.openKv();
+          this.kv = await openKv();
         }
         return this.kv;
     }
 
-    async openDev(path: string|undefined): Promise<Deno.Kv> {
+    async openDev(path: string|undefined): Promise<DenoKv> {
       if(path && path !== ""){
-        this.kv = await Deno.openKv("zdev_" + path);
+        this.kv = await openKv("zdev_" + path);
       }else{
-        this.kv = await Deno.openKv("zdev_reco.db");
+        this.kv = await openKv("zdev_reco.db");
       }
       return this.kv;
     }
 
-    async openTest(): Promise<Deno.Kv> {
-        this.kv = await Deno.openKv("test.db");
+    async openTest(): Promise<DenoKv> {
+        this.kv = await openKv("test.db");
         return this.kv;
     }
 
-    async openMemory(): Promise<Deno.Kv> {
-        this.kv = await Deno.openKv(":memory:");
+    async openMemory(): Promise<DenoKv> {
+        this.kv = await openKv(":memory:");
         return this.kv;
     }
 
@@ -50,7 +50,7 @@ export class Kv implements Database{
         this.kv?.close();
     }
 
-    get(): Deno.Kv| undefined {
+    get(): DenoKv| undefined {
         return this.kv;
     }
 }

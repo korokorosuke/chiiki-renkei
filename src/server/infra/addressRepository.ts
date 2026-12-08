@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { Address } from "../domain/address.ts"
 import type { IAddressRepository } from "../domain/addressService.ts"
 import { Kv } from "./kv.ts"

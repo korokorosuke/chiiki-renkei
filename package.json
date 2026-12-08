@@ -11,6 +11,7 @@
     "test": "vitest run --no-file-parallelism"
   },
   "dependencies": {
+    "@deno/kv": "^0.14.0",
     "@tanstack/router-plugin": "^1.168.48",
     "@tanstack/solid-query": "^5.104.5",
     "@tanstack/solid-query-devtools": "^5.104.5",

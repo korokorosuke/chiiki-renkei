@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { Classification } from "../domain/classification.ts"
 import type { IClassificationRepository } from "../domain/classificationService.ts"
 import { Kv } from "./kv.ts"

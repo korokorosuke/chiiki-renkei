@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { WebReservation } from "../domain/webReservation.ts"
 import type { IWebReservationRepository } from "../domain/webReservationService.ts"
 import { Kv } from "./kv.ts"

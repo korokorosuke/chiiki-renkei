@@ -1,4 +1,4 @@
-/// <reference lib="deno.unstable" />
+import type { KvListSelector } from "@deno/kv"
 import { type Log, FATAL } from "../domain/log.ts"
 import type { ILogRepository } from "../domain/logService.ts"
 import type { ILogListRepository } from "../domain/logListService.ts"
@@ -32,7 +32,7 @@ export class LogRepository implements ILogRepository, ILogListRepository {
     return res.ok;
   }
 
-  private buildCondition(fromDate: string, toDate: string): Deno.KvListSelector {
+  private buildCondition(fromDate: string, toDate: string): KvListSelector {
     let fDate, tDate;
     if(fromDate){
         fDate = fromDate;

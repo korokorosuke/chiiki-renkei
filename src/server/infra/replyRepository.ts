@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { Reply, Condition } from "../domain/reply.ts"
 import type { Referral } from "../domain/referral.ts"
 import type { IReplyRepository } from "../domain/replyService.ts"

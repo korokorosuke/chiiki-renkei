@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { IAuthRepository } from "../domain/authService.ts"
 import { Kv } from "./kv.ts"
 import { fatal } from "../lib/log.ts"

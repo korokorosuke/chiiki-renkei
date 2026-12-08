@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { AuthUser, Condition } from "../domain/user.ts"
 import type { IUserRepository } from "../domain/userService.ts"
 import { Kv } from "./kv.ts"

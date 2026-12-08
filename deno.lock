@@ -2747,6 +2747,7 @@
     ],
     "packageJson": {
       "dependencies": [
+        "npm:@deno/kv@0.14",
         "npm:@pandacss/dev@^2.5.0",
         "npm:@pandacss/preset-base@^2.5.0",
         "npm:@pandacss/preset-panda@^2.5.0",

@@ -1,4 +1,4 @@
-/// <reference lib="deno.unstable" />
+import type { KvListSelector } from "@deno/kv"
 import type { Activity, Condition } from "../domain/activity.ts"
 import type { IActivityRepository } from "../domain/activityService.ts"
 import { Kv } from "./kv.ts"
@@ -84,7 +84,7 @@ export class ActivityRepository implements IActivityRepository {
         return undefined;
     }
 
-    private buildCondition(cond: Condition): Deno.KvListSelector {
+    private buildCondition(cond: Condition): KvListSelector {
         let fromDate, toDate;
         if(cond.facilityId){
             return {prefix: [this.base, this.KEY3, cond.facilityId]};

@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { WebMaster } from "../domain/webMaster.ts"
 import type { IWebMasterRepository } from "../domain/webMasterService.ts"
 import { Kv } from "./kv.ts"

@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { Answer } from "../domain/answer.ts"
 import type { IAnswerRepository } from "../domain/answerService.ts"
 import { Kv } from "./kv.ts"

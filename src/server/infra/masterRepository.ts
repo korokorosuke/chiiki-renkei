@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { IMasterRepository } from "../domain/masterService.ts"
 import { Kv } from "./kv.ts"
 import { FatalError } from "../lib/types.ts"

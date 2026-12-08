@@ -1,4 +1,4 @@
-/// <reference lib="deno.unstable" />
+import type { KvListSelector } from "@deno/kv"
 import type { Inquiry, Condition } from "../domain/inquiry.ts"
 import type { IInquiryRepository } from "../domain/inquiryService.ts"
 import { toDateString } from "../../lib/datetime.ts"
@@ -150,7 +150,7 @@ export class InquiryRepository implements IInquiryRepository {
         return undefined;
     }
 
-    private buildCondition(cond: Condition): Deno.KvListSelector {
+    private buildCondition(cond: Condition): KvListSelector {
         if(cond.patientId){
             return {prefix: [this.base, this.KEY3, cond.patientId]};
         }else if(cond.facilityId){

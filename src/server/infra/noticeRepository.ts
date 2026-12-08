@@ -1,4 +1,3 @@
-/// <reference lib="deno.unstable" />
 import type { Notice, NoticePage } from "../domain/notice.ts"
 import type { INoticeRepository } from "../domain/noticeService.ts"
 import { Kv } from "./kv.ts"

@@ -1,4 +1,4 @@
-/// <reference lib="deno.unstable" />
+import type { KvListSelector } from "@deno/kv"
 import type { WebAppointment, Condition } from "../domain/webAppointment.ts"
 import type { IWebAppRepository } from "../domain/webAppointmentService.ts"
 import { Kv } from "./kv.ts"
@@ -81,7 +81,7 @@ export class WebAppRepository implements IWebAppRepository {
         return undefined;
     }
 
-    private buildCondition(cond: Condition): Deno.KvListSelector {
+    private buildCondition(cond: Condition): KvListSelector {
         if(cond.patientId){
             return {prefix: [this.base, this.KEY4, cond.patientId]};
         }else if(cond.facilityId){
