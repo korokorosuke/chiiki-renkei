@@ -1,6 +1,5 @@
 import type { Address } from "../../domain/address.ts"
 import type { IAddressRepository } from "../../domain/addressService.ts"
-import { ADDRESS_URL } from "../../settings.ts"
 
 export class AddressRepository implements IAddressRepository {
   constructor(){
@@ -16,7 +15,7 @@ export class AddressRepository implements IAddressRepository {
   }
   async read(postalCode: string): Promise<Address|undefined> {
     try{
-      let url = Deno.env.get(ADDRESS_URL);
+      let url = process.env.RECO_ADDRESS_URL;
       if(!url){
         return Promise.reject(new Error("No env parameter"));
       }

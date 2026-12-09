@@ -3,7 +3,6 @@ import { LogService } from "../domain/logService.ts"
 import { LogRepository } from "../infra/allRepository.ts"
 import { verify } from "./auth.ts"
 import { type Result, ok, ng } from "./response.ts"
-import { LOG_LEVEL } from "../settings.ts"
 import { getBase } from "./session.ts"
 
 const LOG_ORDER = {"debug":1, "info":2, "warn":3, "error":4, "fatal":5};
@@ -15,7 +14,7 @@ const LOG_ORDER = {"debug":1, "info":2, "warn":3, "error":4, "fatal":5};
  * @return true if log level is enabled, false otherwise
  */
 export function checkLevel(level: LogLevel): boolean {
-  const logOperation = Deno.env.get(LOG_LEVEL);
+  const logOperation = process.env.RECO_LOG_LEVEL;
   const logOrder = LOG_ORDER[level];
   if(!logOperation){
     return false;

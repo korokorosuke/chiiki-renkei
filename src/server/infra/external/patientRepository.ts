@@ -1,6 +1,5 @@
 import type { Patient, Condition } from "../../domain/patient.ts"
 import type { IPatientRepository } from "../../domain/patientService.ts"
-import { PATIENT_URL } from "../../settings.ts"
 
 export class PatientRepository implements IPatientRepository {
   constructor(){
@@ -16,7 +15,7 @@ export class PatientRepository implements IPatientRepository {
   }
   async read(id: string): Promise<Patient|undefined> {
     try{
-      let url = Deno.env.get(PATIENT_URL);
+      let url = process.env.RECO_PATIENT_URL;
       if(!url){
         return Promise.reject(new Error("No env parameter"));
       }
@@ -36,7 +35,7 @@ export class PatientRepository implements IPatientRepository {
   }
   async list(cond: Condition): Promise<Patient[]> {
     try{
-      let url = Deno.env.get(PATIENT_URL);
+      let url = process.env.RECO_PATIENT_URL;
       if(!url){
         return Promise.reject(new Error("No env parameter"));
       }

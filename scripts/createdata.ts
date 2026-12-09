@@ -1,12 +1,12 @@
-/// <reference lib="deno.unstable" />
-import { Department } from "../src/server/domain/department.ts"
-import { Dr } from "../src/server/domain/dr.ts"
-import { Facility } from "../src/server/domain/facility.ts"
-import { Staff } from "../src/server/domain/staff.ts"
-import { AuthUser } from "../src/server/domain/user.ts"
-import { Patient } from "../src/server/domain/patient.ts"
-import { Due } from "../src/server/domain/due.ts"
-import { DB_TYPE_KEY } from "../src/server/settings.ts"
+import readline from "node:readline/promises"
+import { stdin as input, stdout as output } from "node:process"
+import type { Department } from "../src/server/domain/department.ts"
+import type { Dr } from "../src/server/domain/dr.ts"
+import type { Facility } from "../src/server/domain/facility.ts"
+import type { Staff } from "../src/server/domain/staff.ts"
+import type { AuthUser } from "../src/server/domain/user.ts"
+import type { Patient } from "../src/server/domain/patient.ts"
+import type { Due } from "../src/server/domain/due.ts"
 import { ClassificationRepository } from "../src/server/infra/classificationRepository.ts"
 import { ClassificationRepository as RdbClassificationRepository } from "../src/server/infra/rdb/classificationRepository.ts"
 import { DepartmentRepository } from "../src/server/infra/departmentRepository.ts"
@@ -33,27 +33,20 @@ let BASE = "demo";
 let BASE_NAME = "デモ病院";
 let BASE_COLOR = "stone.800";
 
-const decoder = new TextDecoder();
-console.log("施設IDを入力してください(default:demo):");
-let cnt = 1;
-for await (const chunk of Deno.stdin.readable) {
-  if(cnt === 1){
-    BASE = decoder.decode(chunk).trim();
-    console.log("施設名を入力してください(default:デモ病院):");
-    cnt++;
-    continue;
-  }
-  if(cnt === 2){
-    BASE_NAME = decoder.decode(chunk).trim();
-    console.log("色を入力してください(default:stone.800):");
-    cnt++;
-    continue;
-  }
-  if(cnt === 3){
-    BASE_COLOR = decoder.decode(chunk).trim();
-    break
-  }
+const rl = readline.createInterface({ input, output });
+let inp = await rl.question("施設IDを入力してください(default:demo):");
+if (inp) {
+  BASE = inp;
 }
+inp = await rl.question("施設名を入力してください(default:デモ病院):");
+if (inp) {
+  BASE_NAME = inp;
+}
+inp = await rl.question("色を入力してください(default:stone.800):");
+if (inp) {
+  BASE_COLOR = inp;
+}
+rl.close();
 
 const base = {
   id: BASE,
@@ -320,7 +313,7 @@ async function main(){
   let classRepository;
   let baseRepository;
 
-  const dbType = Deno.env.get(DB_TYPE_KEY);
+  const dbType = process.env.RECO_DB_TYPE;
   if(dbType === "postgresql"){
     departmentRepository = new RdbDepartmentRepository(BASE);
     drRepository = new RdbDrRepository(BASE);

@@ -2,7 +2,7 @@
   "projectName": "chiiki-renkei",
   "mode": "file-router",
   "typescript": true,
-  "packageManager": "deno",
+  "packageManager": "pnpm",
   "includeExamples": false,
   "tailwind": true,
   "addOnOptions": {},

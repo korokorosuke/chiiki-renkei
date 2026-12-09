@@ -1,7 +1,0 @@
-{
-  "imports": {
-    "@std/csv": "jsr:@std/csv@1.0.6",
-    "@std/fs": "jsr:@std/fs@1.0.24",
-    "@std/streams": "jsr:@std/streams@1.2.0"
-  }
-}

@@ -3,7 +3,7 @@ import { JWTHeader, JWTPayload } from "./auth.ts"
 import * as base64 from "../../lib/base64.ts"
 import { Crypto } from "../../lib/crypto.ts"
 import type { AuthUser } from "./user.ts"
-import { APP_ID, SECRET_KEY } from "../settings.ts"
+import { APP_ID } from "../settings.ts"
 
 export interface IAuthRepository{
     update(user: string, token: string ): Promise<boolean>
@@ -124,7 +124,7 @@ export class AuthService{
     }
 
     static async getSecret(id: string): Promise<Uint8Array<ArrayBuffer>> {
-        const secret = Deno.env.get(SECRET_KEY)
+        const secret = process.env.RECO_SECRET;
         return new Uint8Array(await Crypto.sha256(Crypto.encode(`__${id}_:_${secret}__`)));
     }
 }

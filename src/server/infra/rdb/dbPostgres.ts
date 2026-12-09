@@ -2,7 +2,6 @@ import type { Database } from "../database.ts"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 import { relations } from "../../db/relations.ts"
-import { DB_PG_URL_KEY } from "../../settings.ts"
 
 
 export class Db implements Database{
@@ -11,7 +10,7 @@ export class Db implements Database{
   private pool: any
 
   open(options?: object) {
-    let filename = Deno.env.get(DB_PG_URL_KEY);
+    let filename = process.env.RECO_PG_URL;
     if(!filename){
       return Promise.reject(new Error("DB_URL is not set"));
     }

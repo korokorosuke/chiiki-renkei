@@ -9,6 +9,14 @@ import { nitro } from 'nitro/vite'
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  optimizeDeps: {
+    exclude: ['@deno/kv-win32-x64-msvc', '@deno/kv-linux-x64-gnu'],
+  },
+  build: {
+    rollupOptions: {
+      external: ['@deno/kv-win32-x64-msvc', '@deno/kv-linux-x64-gnu'],
+    },
+  },
   plugins: [
     devtools(),
     nitro(),

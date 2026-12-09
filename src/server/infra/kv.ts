@@ -1,6 +1,6 @@
 import { type Kv as DenoKv, openKv } from "@deno/kv"
 import type { Database } from "./database.ts"
-import { PRODUCTION_TYPE, DEV, DB_KV_URL_KEY } from "../settings.ts"
+import { DEV } from "../settings.ts"
 
 
 export class Kv implements Database{
@@ -13,8 +13,8 @@ export class Kv implements Database{
             return this.openTest();
         }
 
-        const path = Deno.env.get(DB_KV_URL_KEY)
-        const dev = Deno.env.get(PRODUCTION_TYPE)
+        const path = process.env.RECO_KV_URL;
+        const dev = process.env.RECO_PRODUCTION_TYPE;
         if(dev === DEV){
           return this.openDev(path);
         }

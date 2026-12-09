@@ -1,5 +1,5 @@
-/// <reference lib="deno.unstable" />
-import { DB_TYPE_KEY } from "../src/server/settings.ts"
+import readline from "node:readline/promises"
+import { stdin as input, stdout as output } from "node:process"
 import type { WebDepartment } from "../src/server/domain/webDepartment.ts"
 import type { WebDr } from "../src/server/domain/webDr.ts"
 import type { WebMaster } from "../src/server/domain/webMaster.ts"
@@ -178,12 +178,11 @@ const master: WebMaster[] = [
 
 
 let BASE = "demo";
-
-console.log("施設IDを入力してください(default:demo):");
-const decoder = new TextDecoder();
-for await (const chunk of Deno.stdin.readable) {
-  BASE = decoder.decode(chunk).trim();
-  break
+const rl = readline.createInterface({ input, output });
+const inp = await rl.question("施設IDを入力してください(default:demo):");
+rl.close();
+if (inp) {
+  BASE = inp;
 }
 
 async function main(){
@@ -191,7 +190,7 @@ async function main(){
   let drRepository;
   let masterRepository;
 
-  const dbType = Deno.env.get(DB_TYPE_KEY);
+  const dbType = process.env.RECO_DB_TYPE;
   if(dbType === "postgresql"){
     departmentRepository = new RdbWebDepartmentRepository(BASE);
     drRepository = new RdbWebDrRepository(BASE);
