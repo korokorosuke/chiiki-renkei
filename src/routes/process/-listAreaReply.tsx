@@ -2,7 +2,7 @@ import { For, Show, type Accessor } from "solid-js"
 import type { Referral } from "../../server/domain/referral.ts"
 import type { AuthUser } from "../../server/domain/user.ts"
 import { procStyles, titleStyles } from "./-css.ts"
-import { css } from "../../styled-system/css/"
+import { css, cx } from "../../styled-system/css/"
 
 type Props = {
     list: Accessor<Referral[]>
@@ -34,7 +34,7 @@ export function ListAreaReply(props: Props) {
           </div>
           <For each={referral.replies}>{rep=>
             <Show when={rep.id}>
-              <div class={ procStyles } onClick={()=>handleClickReply(referral.id, rep.id)}>
+              <div class={ cx(procStyles, css({ backgroundColor: "orange.100" })) } onClick={()=>handleClickReply(referral.id, rep.id)}>
                 <span>→</span>
                 <span class={ css({ fontFamily: "number" }) }>{rep.date}</span>
                 <span>[{rep.department.name}]</span>
