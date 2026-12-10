@@ -10,9 +10,9 @@
   1. 環境変数「RECO_PG_URL」に、「postgresの接続文字列(postgres://user:password@hostname/dbname)」を設定
   1. 以下コマンドを実行
      ```bash
-     deno run drizzle generate
-     deno run drizzle push
-     deno run buildall
+     bun run drizzle generate
+     bun run drizzle push
+     bun run build
      ```
 
 ## Deno kv

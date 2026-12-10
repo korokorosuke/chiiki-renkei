@@ -3,14 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 3000",
-    "generate-routes": "tsr generate",
-    "build": "vite build",
-    "start": "node .output/server/index.mjs",
-    "preview": "vite preview",
-    "test": "vitest run --no-file-parallelism",
-    "panda": "pnpm panda",
-    "drizzle": "pnpm drizzle-kit"
+    "dev": "bunx --bun vite dev --port 3000",
+    "generate-routes": "bunx --bun tsr generate",
+    "build": "bunx --bun vite build",
+    "start": "bun .output/server/index.mjs",
+    "preview": "bunx --bun vite preview",
+    "test": "bunx --bun vitest run --no-file-parallelism",
+    "panda": "bunx --bun panda",
+    "drizzle": "bunx --bun drizzle-kit"
   },
   "dependencies": {
     "@deno/kv": "^0.14.0",
@@ -47,11 +47,5 @@
     "vite": "^8.3.6",
     "vite-plugin-solid": "^2.11.15",
     "vitest": "^5.1.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "lightningcss"
-    ]
   }
 }
