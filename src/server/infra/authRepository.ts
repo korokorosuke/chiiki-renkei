@@ -1,6 +1,6 @@
 import type { IAuthRepository } from "../domain/authService.ts"
 import { Kv } from "./kv.ts"
-import { fatal } from "../lib/log.ts"
+import { FatalError } from "../lib/types.ts"
 
 export class AuthRepository implements IAuthRepository {
     database: Kv
