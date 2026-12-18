@@ -74,6 +74,7 @@ export const dropMenu = css({
   textAlign: "center",
   width: "header.menuWidth",
   _hover: {
+    zIndex: "999",
     bg: "var(--color-bg-hover)",
     "& > div + div": {
       display: "block",

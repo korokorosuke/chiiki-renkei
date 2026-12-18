@@ -1,6 +1,6 @@
 import { createSignal, onMount, For, Show, type Setter, type Accessor } from "solid-js"
 import { createStore, unwrap } from "solid-js/store"
-import { initReferralTo, initFac, initDr, initDept, toUser, toDr, toFac } from "../../helper/types.ts"
+import { initReferralTo, initFac, initDept, toUser, toDr, toFac } from "../../helper/types.ts"
 import { getFac } from "../../server/func/facility.ts"
 import { getDrs as getFacDrs } from "../../server/func/staff.ts"
 import { getUser } from "../../server/func/user.ts"
@@ -11,12 +11,14 @@ import { NormalDialog, showDialog, closeDialog } from "../../components/NormalDi
 import { ErrorArea, setErrors } from "../../components/ErrorArea.tsx"
 import { DrSelect } from "../../components/DrSelect.tsx"
 import { DeptsDataList } from "../../components/DeptsDataList.tsx"
+import { History } from "./-history.tsx"
 import type { ReferralTo } from "../../server/domain/referralto.ts"
 import type { AuthUser } from "../../server/domain/user.ts"
 import type { Department } from "../../server/domain/department.ts"
 import type { Dr } from "../../server/domain/dr.ts"
 import type { Facility } from "../../server/domain/facility.ts"
 import type { MessageStatus } from "../../components/Message.tsx"
+import type { Appointment } from "../../server/domain/appointment.ts"
 import { button, input, area } from "../../styled-system/recipes/"
 import { css } from "../../styled-system/css/"
 
@@ -101,12 +103,10 @@ export function ModificationArea(props: ViewProps){
   function handleDept(value: string){
     for(const dept of props.depts){
       if(dept.id === value){
-        setReferral("dr", initDr());
         setReferral("department", dept);
         return;
       }
     }
-    setReferral("dr", initDr());
     setReferral("department", initDept());
   }
 
@@ -135,6 +135,14 @@ export function ModificationArea(props: ViewProps){
     setReferral("facility", toFac(f));
     handleFacility();
     closeDialog()
+  }
+
+  function fromAppointment(app: Appointment){
+    setReferral("facility", app.facility);
+    setReferral("facilityDr", app.facilityDr);
+    setReferral("facilityDept", app.facilityDept);
+    setReferral("department", app.department);
+    setReferral("dr", app.dr);
   }
 
   onMount(()=>{
@@ -220,6 +228,7 @@ export function ModificationArea(props: ViewProps){
         </Show>
       </div>
     </div>
+    <History select={fromAppointment} patientId={referral.patient.id} />
     <NormalDialog>
       <MiniApp select={selectFacility} close={closeDialog} />
     </NormalDialog>

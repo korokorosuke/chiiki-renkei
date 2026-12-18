@@ -1,4 +1,4 @@
-import { Switch, Match, For } from "solid-js"
+import { Switch, Match, For, createEffect } from "solid-js"
 import { useQuery } from "@tanstack/solid-query"
 import type { Dept } from "../server/domain/department.ts"
 import type { Dr } from "../server/domain/dr.ts"
@@ -15,10 +15,14 @@ type Props = {
 export function DrSelect(props: Props){
   const drsQuery = useQuery(() => ({
     queryKey: ["drs", props.dept.id],
-    queryFn:  ()=> getDrsForDept({data: { dept: props.dept.id }}),
+    queryFn: () => getDrsForDept({ data: { dept: props.dept.id } }),
     staleTime: 1000 * 60 * 10,
     enabled: props.dept.id !== "",
   }));
+
+  createEffect(() => {
+    handleChange(props.dr.id);
+  });
 
   function handleChange(value: string){
     if(drsQuery.data){
