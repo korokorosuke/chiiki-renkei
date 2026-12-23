@@ -71,7 +71,7 @@ export class ReplyRepository implements IReplyRepository {
     };
   }
   fromData(val: ReplyDBResult): Referral {
-    const replies = [];
+    const replies: Reply[] = [];
     if(val.reply){
       for(const rep of val.reply){
         replies.push({
