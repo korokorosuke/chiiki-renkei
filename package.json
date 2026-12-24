@@ -14,7 +14,6 @@
     "drizzle": "bunx --bun drizzle-kit"
   },
   "dependencies": {
-    "@deno/kv": "^0.14.0",
     "@libsql/client": "^0.18.0",
     "@pandacss/dev": "^2.5.0",
     "@pandacss/preset-base": "^2.5.0",
