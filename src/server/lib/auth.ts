@@ -20,9 +20,7 @@ export interface AuthOption{
 }
 
 export function auth(auth: AuthOption|AuthOption[]) {
-    // deno-lint-ignore no-explicit-any
     return function deco(orig: any, _: ClassMethodDecoratorContext) {
-        // deno-lint-ignore no-explicit-any
         return async function retFunc(this: any, ...args: any[]) {
             const res = await authenticate(auth);
             if(res.ok){

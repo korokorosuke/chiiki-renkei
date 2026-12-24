@@ -52,17 +52,14 @@ export class MainWriteService<T, R extends IWriteRepository<T>>{
         return this.i;
     }
 
-    // deno-lint-ignore no-explicit-any
     protected isIdentifiable(val: any): val is IIdentifiable{
         return "id" in val;
     }
 
-    // deno-lint-ignore no-explicit-any
     protected isCreatedAt(val: any): val is ICreatedAt{
         return "createdAt" in val;
     }
 
-    // deno-lint-ignore no-explicit-any
     protected isUpdatedAt(val: any): val is IUpdatedAt{
         return "updatedAt" in val;
     }

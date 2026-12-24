@@ -3,7 +3,6 @@ import type { Result } from "../lib/response.ts"
 export type ValidationResult = Result;
 
 interface Schema {
-    // deno-lint-ignore no-explicit-any
     safeParse: (data: any) => {
         success: boolean,
         error?: { issues: { message: string }[] }
