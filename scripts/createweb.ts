@@ -3,12 +3,9 @@ import { stdin as input, stdout as output } from "node:process"
 import type { WebDepartment } from "../src/server/domain/webDepartment.ts"
 import type { WebDr } from "../src/server/domain/webDr.ts"
 import type { WebMaster } from "../src/server/domain/webMaster.ts"
-import { WebDepartmentRepository } from "../src/server/infra/webDepartmentRepository.ts"
-import { WebDepartmentRepository as RdbWebDepartmentRepository } from "../src/server/infra/rdb/webDepartmentRepository.ts"
-import { WebDrRepository } from "../src/server/infra/webDrRepository.ts"
-import { WebDrRepository as RdbWebDrRepository } from "../src/server/infra/rdb/webDrRepository.ts"
-import { WebMasterRepository } from "../src/server/infra/webMasterRepository.ts"
-import { WebMasterRepository as RdbWebMasterRepository } from "../src/server/infra/rdb/webMasterRepository.ts"
+import { WebDepartmentRepository } from "../src/server/infra/rdb/webDepartmentRepository.ts"
+import { WebDrRepository } from "../src/server/infra/rdb/webDrRepository.ts"
+import { WebMasterRepository } from "../src/server/infra/rdb/webMasterRepository.ts"
 
 const department: WebDepartment[] = [
   {
@@ -186,20 +183,9 @@ if (inp) {
 }
 
 async function main(){
-  let departmentRepository;
-  let drRepository;
-  let masterRepository;
-
-  const dbType = process.env.RECO_DB_TYPE;
-  if(dbType === "postgresql"){
-    departmentRepository = new RdbWebDepartmentRepository(BASE);
-    drRepository = new RdbWebDrRepository(BASE);
-    masterRepository = new RdbWebMasterRepository(BASE);
-  }else{
-    departmentRepository = new WebDepartmentRepository(BASE);
-    drRepository = new WebDrRepository(BASE);
-    masterRepository = new WebMasterRepository(BASE);
-  }
+  const departmentRepository = new WebDepartmentRepository(BASE);
+  const drRepository = new WebDrRepository(BASE);
+  const masterRepository = new WebMasterRepository(BASE);
 
   console.log("department create ...");
   for await (const d of department){

@@ -1,24 +1,35 @@
 import { defineConfig } from "drizzle-kit"
+import { TYPE_POSTGRES, TYPE_SQLITE, type DbType } from "./src/server/settings.ts";
 
-export type DbType = "postgresql" | "sqlite";
 const DB_TYPE: DbType = process.env.RECO_DB_TYPE as DbType;
 
 if(!DB_TYPE) {
-  throw new Error("DB_TYPE is not set");
+  throw new Error("env:RECO_DB_TYPE is not set");
 }
 
 let key = "";
-if(DB_TYPE === "postgresql") {
+let schema = "";
+if(DB_TYPE === TYPE_POSTGRES) {
   key = process.env.RECO_PG_URL ?? "";
-}else if(DB_TYPE === "sqlite") {
+  schema = "./src/server/db/schemaPostgres.ts";
+}else if(DB_TYPE === TYPE_SQLITE) {
   key = process.env.RECO_SQLITE_URL ?? "";
+  schema = "./src/server/db/schemaSQLite.ts";
 }
-export const DB_URL = key;
+if (!key) {
+  throw new Error("env:RECO_(PG|SQLITE)_URL is not set");
+}
+const DB_URL = key;
+const DB_SCHEMA = schema;
+
+console.log(`DB: ${DB_TYPE}`);
+console.log(`URL: ${DB_URL}`)
+console.log(`SCHEMA: ${DB_SCHEMA}`)
 
 export default defineConfig({
   dialect: DB_TYPE,
   out: "./drizzle",
-  schema: "./src/server/db/schema.ts",
+  schema: DB_SCHEMA,
   dbCredentials: {
     url: DB_URL// + "test"
   },

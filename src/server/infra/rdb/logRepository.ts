@@ -3,7 +3,8 @@ import type { ILogRepository } from "../../domain/logService.ts"
 import type { ILogListRepository } from "../../domain/logListService.ts"
 import { Db } from "./db.ts"
 import { log } from "../../db/schema.ts"
-import { sql, and, eq, ne, gte, lte, desc } from "drizzle-orm"
+import { logDatetime } from "./db.ts"
+import { and, eq, ne, gte, lte, desc } from "drizzle-orm"
 
 type LogData = typeof log.$inferInsert;
 
@@ -40,7 +41,7 @@ export class LogRepository implements ILogRepository, ILogListRepository {
     const db = await this.database.open();
     const logs = await db.select({
       level: log.level,
-      datetime: sql<string>`to_char(${log.datetime}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
+      datetime: logDatetime,
       title: log.title,
       details: log.details,
       userId: log.userId,

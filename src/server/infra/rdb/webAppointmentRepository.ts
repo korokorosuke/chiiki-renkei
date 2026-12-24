@@ -5,6 +5,7 @@ import { initialize as initializeDept } from "../../domain/webDepartment.ts"
 import { initialize as initializeDr } from "../../domain/webDr.ts"
 import { Db } from "./db.ts"
 import { webAppointment, webConsultation, webPatient } from "../../db/schema.ts"
+import { webAppointment as extras } from "./db.ts"
 import { type FacilityDBResult, type UserDBResult, toFacility, toUser } from "./types.ts"
 import { and, eq } from "drizzle-orm"
 import { addDay } from "../../lib/datetime.ts"
@@ -248,10 +249,7 @@ export class WebAppRepository implements IWebAppRepository {
         createdAt: true,
         updatedAt: true,
       },
-      extras: {
-        createdAtString: (record, { sql }) => sql<string>`to_char(${record.createdAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-        updatedAtString: (record, { sql }) => sql<string>`to_char(${record.updatedAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       with: {
         webConsultation: {
           columns: {

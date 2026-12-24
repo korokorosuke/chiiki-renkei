@@ -5,6 +5,7 @@ import { AppointmentRepository } from "./appointmentRepository.ts"
 import { type QuestionnaireDBResult, toQuestionnaire } from "./questionnaireRepository.ts"
 import { Db } from "./db.ts"
 import { answer, answerItem } from "../../db/schema.ts"
+import { answer as extras } from "./db.ts"
 import { and, eq } from "drizzle-orm"
 import { FatalError } from "../../lib/types.ts"
 
@@ -49,7 +50,7 @@ export class AnswerRepository implements IAnswerRepository {
       questionnaire: val.questionnaire ? toQuestionnaire(val.questionnaire) : initialize(),
       appointmentId: val.appointmentId,
       appointmentDate: val.appointmentDate ?? undefined,
-      inputDate: val.inputDateString,
+      inputDate: val.inputDateString ?? "",
       items: val.answerItems ? val.answerItems.map(item => item.itemId) : [],
     };
   }
@@ -145,9 +146,7 @@ export class AnswerRepository implements IAnswerRepository {
         appointmentDate: true,
         inputDate: true,
       },
-      extras: {
-        inputDateString: (record, { sql }) => sql<string>`to_char(${record.inputDate}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       where: cond,
       with: {
         answerItems: {

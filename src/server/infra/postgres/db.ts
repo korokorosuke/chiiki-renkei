@@ -3,10 +3,8 @@ import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 import { relations } from "../../db/relations.ts"
 
-
 export class Db implements Database{
   static test = false
-  // deno-lint-ignore no-explicit-any
   private pool: any
 
   open(options?: object) {

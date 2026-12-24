@@ -4,6 +4,7 @@ import { initialize as initializeDue } from "../../domain/due.ts"
 import { initialize as initializePatient } from "../../domain/patient.ts"
 import { Db } from "./db.ts"
 import { inquiry, response } from "../../db/schema.ts"
+import { inquiry as extras } from "./db.ts"
 import { type PatientDBResult, type FacilityDBResult, type UserDBResult,
   toFacility, toUser, toPatient } from "./types.ts"
 import { and, eq } from "drizzle-orm"
@@ -171,9 +172,7 @@ export class InquiryRepository implements IInquiryRepository {
         details: true,
         done: true,
       },
-      extras: {
-        datetimeString: (record, { sql }) => sql<string>`to_char(${record.datetime}, 'YYYY-MM-DD"T"HH24:MI')`,
-      },
+      extras: extras,
       with: {
         patient: {
           columns: {
@@ -210,9 +209,7 @@ export class InquiryRepository implements IInquiryRepository {
             datetime: true,
             details: true,
           },
-          extras: {
-            datetimeString: (record, { sql }) => sql<string>`to_char(${record.datetime}, 'YYYY-MM-DD"T"HH24:MI')`,
-          },
+          extras: extras,
           with: {
             responder: {
               columns: {

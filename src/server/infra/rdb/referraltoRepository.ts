@@ -4,6 +4,7 @@ import { initializeDept } from "../../domain/department.ts"
 import { initialize as initializeDr } from "../../domain/dr.ts"
 import { Db } from "./db.ts"
 import { referralTo } from "../../db/schema.ts"
+import { referralTo as extras } from "./db.ts"
 import { type PatientDBResult, type FacilityDBResult, type UserDBResult, type DepartmentDBResult,
   toFacility, toUser, toPatient } from "./types.ts"
 import { and, eq } from "drizzle-orm"
@@ -131,9 +132,7 @@ export class ReferralToRepository implements IReferralToRepository {
         memo: true,
         updatedAt: true,
       },
-      extras: {
-        updatedAtString: (record, { sql }) => sql<string>`to_char(${record.updatedAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       with: {
         department: {
           columns: {

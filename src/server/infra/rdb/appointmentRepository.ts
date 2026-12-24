@@ -4,6 +4,7 @@ import { initializeDept } from "../../domain/department.ts"
 import { initialize as initializeDr } from "../../domain/dr.ts"
 import { Db } from "./db.ts"
 import { appointment } from "../../db/schema.ts"
+import { appointment as extras } from "./db.ts"
 import { type PatientDBResult, type FacilityDBResult, type UserDBResult, type DepartmentDBResult,
   toFacility, toUser, toPatient } from "./types.ts"
 import { and, eq } from "drizzle-orm"
@@ -51,7 +52,7 @@ export function toAppointment(val: AppointmentDBResult): Appointment {
     facility: toFacility(val.facility),
     personInCharge: toUser(val.appointmentPersonInCharge),
     updatedBy: toUser(val.appointmentUpdatedBy),
-    updatedAt: val.updatedAtString!
+    updatedAt: val.updatedAtString ?? ""
   };
 }
 
@@ -154,9 +155,7 @@ export class AppointmentRepository implements IAppointmentRepository {
         memo: true,
         updatedAt: true,
       },
-      extras: {
-        updatedAtString: (record, { sql }) => sql<string>`to_char(${record.updatedAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       with: {
         department: {
           columns: {

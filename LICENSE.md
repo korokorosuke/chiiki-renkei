@@ -37,6 +37,7 @@ SOFTWARE.
 |[uuidv7](https://www.npmjs.com/package/uuidv7)|Apache License Version 2.0|Copyright 2021-2026 LiosK|
 |[iron-session](https://www.npmjs.com/package/iron-session)|MIT|Copyright (c) 2021 Vincent Voyer|
 |[node-argon2](https://www.npmjs.com/package/node-argon2)|MIT|Copyright (c) 2015 Ranieri Althoff|
+|[libsql client](https://www.npmjs.com/package/@libsql/client)|MIT|Copyright (c) 2023 libSQL|
 
 
 ### Original Text(Apache Lisense Version 2.0)

@@ -2,6 +2,7 @@ import type { Activity, Condition } from "../../domain/activity.ts"
 import type { IActivityRepository } from "../../domain/activityService.ts"
 import { Db } from "./db.ts"
 import { activity, activityPurpose } from "../../db/schema.ts"
+import { activity as extras } from "./db.ts"
 import { type UserDBResult, type FacilityDBResult, toFacility, toUser } from "./types.ts"
 import { and, eq } from "drizzle-orm"
 import { addDay } from "../../lib/datetime.ts"
@@ -55,7 +56,7 @@ export class ActivityRepository implements IActivityRepository {
       participants: val.participants,
       facilityParticipants: val.facilityParticipants,
       details: val.details,
-      date: val.dateString ?? "",
+      date: val.dateString!,
       toDate: val.toDateString ?? "",
       facility: toFacility(val.facility),
       purpose: val.activityPurposes.map(p => p.purpose),
@@ -141,11 +142,7 @@ export class ActivityRepository implements IActivityRepository {
         details: true,
         updatedAt: true,
       },
-      extras: {
-        dateString: (record, { sql }) => sql<string>`to_char(${record.date}, 'YYYY-MM-DD"T"HH24:MI')`,
-        toDateString: (record, { sql }) => sql<string>`to_char(${record.toDate}, 'YYYY-MM-DD"T"HH24:MI')`,
-        updatedAtString: (record, { sql }) => sql<string>`to_char(${record.updatedAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       with: {
         activityPurposes: {
           columns: {

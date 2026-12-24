@@ -3,6 +3,7 @@ import type { IStaffRepository } from "../../domain/staffService.ts"
 import { type UserDBResult, toUser } from "./types.ts"
 import { Db } from "./db.ts"
 import { staff } from "../../db/schema.ts"
+import { staff as extras } from "./db.ts"
 import { and, eq } from "drizzle-orm"
 import { FatalError } from "../../lib/types.ts"
 
@@ -111,9 +112,7 @@ export class StaffRepository implements IStaffRepository {
         base: false,
         updatedBy: false,
       },
-      extras: {
-        updatedAtString: (record, { sql }) => sql<string>`to_char(${record.updatedAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       with: {
         user: {
           columns: {

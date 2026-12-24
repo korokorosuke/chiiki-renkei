@@ -2,6 +2,7 @@ import type { Facility } from "../../domain/facility.ts"
 import type { IFacilityRepository } from "../../domain/facilityService.ts"
 import { Db } from "./db.ts"
 import { facility, facilityContact } from "../../db/schema.ts"
+import { facility as extras } from "./db.ts"
 import { type UserDBResult, toUser } from "./types.ts"
 import { and, eq } from "drizzle-orm"
 import { FatalError } from "../../lib/types.ts"
@@ -178,10 +179,7 @@ export class FacilityRepository implements IFacilityRepository {
         createdBy: false,
         updatedBy: false,
       },
-      extras: {
-        createdAtString: (record, { sql }) => sql<string>`to_char(${record.createdAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-        updatedAtString: (record, { sql }) => sql<string>`to_char(${record.updatedAt}, 'YYYY-MM-DD"T"HH24:MI:SS')`,
-      },
+      extras: extras,
       with: {
         facilityContacts: {
           columns: {

@@ -1,7 +1,6 @@
 import fs from "node:fs"
 import { parse } from "csv-parse"
-import { AddressRepository } from "../src/server/infra/addressRepository.ts"
-import { AddressRepository as RdbAddressRepository } from "../src/server/infra/rdb/addressRepository.ts"
+import { AddressRepository } from "../src/server/infra/rdb/addressRepository.ts"
 
 const CSV_PATH = "./data/utf_ken_all.csv";
 
@@ -14,13 +13,7 @@ const C_ADDR3 = 8;
 
 
 async function main(): Promise<boolean>{
-  const dbType = process.env.RECO_DB_TYPE;
-  let addressRepository;
-  if(dbType === "postgresql"){
-    addressRepository = new RdbAddressRepository();
-  }else{
-    addressRepository = new AddressRepository();
-  }
+  const addressRepository = new AddressRepository();
   const parser = fs
     .createReadStream(CSV_PATH, { encoding: "utf8" })
     .pipe(

@@ -7,26 +7,16 @@ import type { Staff } from "../src/server/domain/staff.ts"
 import type { AuthUser } from "../src/server/domain/user.ts"
 import type { Patient } from "../src/server/domain/patient.ts"
 import type { Due } from "../src/server/domain/due.ts"
-import { ClassificationRepository } from "../src/server/infra/classificationRepository.ts"
-import { ClassificationRepository as RdbClassificationRepository } from "../src/server/infra/rdb/classificationRepository.ts"
-import { DepartmentRepository } from "../src/server/infra/departmentRepository.ts"
-import { DepartmentRepository as RdbDepartmentRepository } from "../src/server/infra/rdb/departmentRepository.ts"
-import { DrRepository } from "../src/server/infra/drRepository.ts"
-import { DrRepository as RdbDrRepository } from "../src/server/infra/rdb/drRepository.ts"
-import { FacilityRepository } from "../src/server/infra/facilityRepository.ts"
-import { FacilityRepository as RdbFacilityRepository } from "../src/server/infra/rdb/facilityRepository.ts"
-import { PatientRepository } from "../src/server/infra/patientRepository.ts"
-import { PatientRepository as RdbPatientRepository } from "../src/server/infra/rdb/patientRepository.ts"
-import { StaffRepository } from "../src/server/infra/staffRepository.ts"
-import { StaffRepository as RdbStaffRepository } from "../src/server/infra/rdb/staffRepository.ts"
-import { UserRepository } from "../src/server/infra/userRepository.ts"
-import { UserRepository as RdbUserRepository } from "../src/server/infra/rdb/userRepository.ts"
-import { DueRepository } from "../src/server/infra/dueRepository.ts"
-import { DueRepository as RdbDueRepository } from "../src/server/infra/rdb/dueRepository.ts"
-import { MasterRepository } from "../src/server/infra/masterRepository.ts"
-import { MasterRepository as RdbMasterRepository } from "../src/server/infra/rdb/masterRepository.ts"
-import { BaseRepository } from "../src/server/infra/baseRepository.ts"
-import { BaseRepository as RdbBaseRepository } from "../src/server/infra/rdb/baseRepository.ts"
+import { ClassificationRepository } from "../src/server/infra/rdb/classificationRepository.ts"
+import { DepartmentRepository } from "../src/server/infra/rdb/departmentRepository.ts"
+import { DrRepository } from "../src/server/infra/rdb/drRepository.ts"
+import { FacilityRepository } from "../src/server/infra/rdb/facilityRepository.ts"
+import { PatientRepository } from "../src/server/infra/rdb/patientRepository.ts"
+import { StaffRepository } from "../src/server/infra/rdb/staffRepository.ts"
+import { UserRepository } from "../src/server/infra/rdb/userRepository.ts"
+import { DueRepository } from "../src/server/infra/rdb/dueRepository.ts"
+import { MasterRepository } from "../src/server/infra/rdb/masterRepository.ts"
+import { BaseRepository } from "../src/server/infra/rdb/baseRepository.ts"
 import { AuthService } from "../src/server/domain/authService.ts"
 
 let BASE = "demo";
@@ -302,41 +292,16 @@ const facdept = [
 
 
 async function main(){
-  let departmentRepository;
-  let drRepository;
-  let facilityRepository;
-  let patientRepository;
-  let staffRepository;
-  let userRepository;
-  let dueRepository;
-  let masterRepository;
-  let classRepository;
-  let baseRepository;
-
-  const dbType = process.env.RECO_DB_TYPE;
-  if(dbType === "postgresql"){
-    departmentRepository = new RdbDepartmentRepository(BASE);
-    drRepository = new RdbDrRepository(BASE);
-    facilityRepository = new RdbFacilityRepository(BASE);
-    patientRepository = new RdbPatientRepository(BASE);
-    staffRepository = new RdbStaffRepository(BASE);
-    userRepository = new RdbUserRepository(BASE);
-    dueRepository = new RdbDueRepository(BASE);
-    classRepository = new RdbClassificationRepository(BASE);
-    masterRepository = new RdbMasterRepository(BASE);
-    baseRepository = new RdbBaseRepository();
-  }else{
-    departmentRepository = new DepartmentRepository(BASE);
-    drRepository = new DrRepository(BASE);
-    facilityRepository = new FacilityRepository(BASE);
-    patientRepository = new PatientRepository(BASE);
-    staffRepository = new StaffRepository(BASE);
-    userRepository = new UserRepository(BASE);
-    dueRepository = new DueRepository(BASE);
-    classRepository = new ClassificationRepository(BASE);
-    masterRepository = new MasterRepository(BASE);
-    baseRepository = new BaseRepository();
-  }
+  const departmentRepository = new DepartmentRepository(BASE);
+  const drRepository = new DrRepository(BASE);
+  const facilityRepository = new FacilityRepository(BASE);
+  const patientRepository = new PatientRepository(BASE);
+  const staffRepository = new StaffRepository(BASE);
+  const userRepository = new UserRepository(BASE);
+  const dueRepository = new DueRepository(BASE);
+  const classRepository = new ClassificationRepository(BASE);
+  const masterRepository = new MasterRepository(BASE);
+  const baseRepository = new BaseRepository();
 
   console.log("base create ...");
   await baseRepository.insert(base);
