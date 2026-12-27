@@ -357,7 +357,7 @@ export const user = snakeCase.table("user", {
 ]);
 
 export const webConsultation = snakeCase.table("web_consultation", {
-  appointmentId: text().notNull(),
+  appointmentId: text().notNull().primaryKey(),
   first: text().notNull(),
   second: text().notNull(),
   etc: text().notNull(),
