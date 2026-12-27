@@ -14,7 +14,7 @@
 
 
 # 対応データベース
-- Deno KV
+- SQLite
 - PostgreSQL
 
 
