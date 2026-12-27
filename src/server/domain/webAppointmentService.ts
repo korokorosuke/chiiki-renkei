@@ -58,13 +58,8 @@ export class WebAppService{
 
     async getList(props: {patientId?:string, facilityId?:string,
             fromDate?: string, toDate?: string}): Promise<WebAppointment[]>{
-        const list = await this.i.list(props);
-        for(const app of list){
-            if(app){
-                this.convertEmpty(app);
-            }
-        }
-        return list;
+        const apps = await this.i.list(props);
+        return apps.map(app => this.convertEmpty(app));
     }
 
     async getByFacPatientId(facId: string, facPatientId: string): Promise<WebAppointment|undefined>{
@@ -80,22 +75,13 @@ export class WebAppService{
     }
 
     async getNoID(): Promise<WebAppointment[]>{
-        const list = await this.i.list({patientId: ID_EMPTY});
-        for(const app of list){
-            if(app){
-                this.convertEmpty(app);
-            }
-        }
-        return list;
+        const apps = await this.i.list({patientId: ID_EMPTY});
+        return apps.map(app => this.convertEmpty(app));
     }
 
     async getConsultation(facId?: string|undefined): Promise<WebAppointment[]>{
-        const list = await this.i.list({fromDate: DATE_EMPTY, toDate: DATE_EMPTY});
-        for(const app of list){
-            if(app){
-                this.convertEmpty(app);
-            }
-        }
+        const apps = await this.i.list({fromDate: DATE_EMPTY, toDate: DATE_EMPTY});
+        const list = apps.map(app => this.convertEmpty(app));
         if(facId){
             return list.filter(a => a.facility.id === facId);
         }else{
