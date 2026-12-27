@@ -1,12 +1,12 @@
 import { describe, test, expect } from "vitest"
-import { WebReservationRepository } from "../infra/webReservationRepository.ts"
+import { WebReservationRepository } from "../infra/rdb/webReservationRepository.ts"
 import { WebReservationService } from "./webReservationService.ts"
 import { reservation, reservation2, reservation3, reservation4, reservation5 }
     from "../infra/testdata/webReservation.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("webreservation service", () => {
     test("insert", async()=>{

@@ -1,12 +1,12 @@
 import { describe, test, expect } from "vitest"
-import { WebNoticeRepository } from "../infra/webNoticeRepository.ts"
+import { WebNoticeRepository } from "../infra/rdb/webNoticeRepository.ts"
 import { WebNoticeService } from "./webNoticeService.ts"
 import { NOTICE_PAGES } from "./webNotice.ts"
 import { notice, notice2, notice3, notice4 } from "../infra/testdata/webNotice.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("webnotice service", () => {
     test("insert", async()=>{

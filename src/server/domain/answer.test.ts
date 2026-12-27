@@ -1,14 +1,17 @@
 import { describe, test, expect } from "vitest"
-import { AnswerRepository } from "../infra/answerRepository.ts"
-import { AnswerPasswordRepository } from "../infra/answerPasswordRepository.ts"
+import { AnswerRepository } from "../infra/rdb/answerRepository.ts"
+import { AnswerPasswordRepository } from "../infra/rdb/answerPasswordRepository.ts"
 import { AnswerService } from "./answerService.ts"
-import { AppointmentRepository } from "../infra/appointmentRepository.ts"
+import { AppointmentRepository } from "../infra/rdb/appointmentRepository.ts"
 import { answer, answer2, answer3, answer4 } from "../infra/testdata/answer.ts"
 import { appointment, appointment6 } from "../infra/testdata/appointment.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
+import { compare } from "../infra/testdata/util.ts"
+import { PatientRepository } from "../infra/rdb/patientRepository.ts"
+import { QuestionnaireRepository } from "../infra/rdb/questionnaireRepository.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("answer service", () => {
     test("prepare", async()=>{
@@ -17,6 +20,12 @@ describe("answer service", () => {
         expect(res).toBe(true);
         res = await repo.insert(appointment6);
         expect(res).toBe(true);
+        const repoPat = new PatientRepository(BASE);
+        const repoQ = new QuestionnaireRepository(BASE);
+        await repoPat.insert(appointment.patient);
+        await repoPat.insert(appointment6.patient);
+        await repoQ.insert(answer.questionnaire);
+        await repoQ.insert(answer2.questionnaire);
     });
 
     test("insert", async()=>{
@@ -59,9 +68,9 @@ describe("answer service", () => {
         const repo = new AnswerRepository(BASE);
         const service = new AnswerService(repo, new AnswerPasswordRepository(BASE));
         let res = await service.get(answer.id);
-        expect(answer3).toEqual(res);
+        compare(answer3, res);
         res = await service.get(answer2.id);
-        expect(answer2).toEqual(res);
+        compare(answer2, res);
     });
 
     test("list", async () => {
@@ -93,5 +102,11 @@ describe("answer service", () => {
         const apprepo = new AppointmentRepository(BASE);
         await apprepo.delete(appointment);
         await apprepo.delete(appointment6);
+        const repoPat = new PatientRepository(BASE);
+        const repoQ = new QuestionnaireRepository(BASE);
+        await repoPat.delete(appointment.patient);
+        await repoPat.delete(appointment6.patient);
+        await repoQ.delete(answer.questionnaire);
+        await repoQ.delete(answer2.questionnaire);
     });
 });

@@ -1,11 +1,12 @@
 import { describe, test, expect } from "vitest"
-import { StaffRepository } from "../infra/staffRepository.ts"
+import { StaffRepository } from "../infra/rdb/staffRepository.ts"
 import { StaffService } from "./staffService.ts"
 import { staff, staff2, staff3, staff4 } from "../infra/testdata/staff.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
+import { compare } from "../infra/testdata/util.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("staff service", () => {
     test("insert", async()=>{
@@ -49,9 +50,9 @@ describe("staff service", () => {
         const repo = new StaffRepository(BASE);
         const service = new StaffService(repo);
         let res = await service.get(staff3.id);
-        expect(staff3).toEqual(res);
+        compare(staff3, res);
         res = await service.get(staff2.id);
-        expect(staff2).toEqual(res);
+        compare(staff2, res);
     });
 
     test("list", async () => {
@@ -59,22 +60,29 @@ describe("staff service", () => {
         const service = new StaffService(repo);
         let res = await service.getAll("00001");
         if(res.length === 2){
-            expect(staff3).toEqual(res[0]);
-            expect(staff2).toEqual(res[1]);
+            for (const r of res) {
+                if (staff3.id === r.id) {
+                    compare(staff3, r);
+                } else if (staff2.id === r.id) {
+                    compare(staff2, r);
+                } else {
+                    expect.fail();
+                }
+            }
         }else{
             console.log(`list1: ${res.length}`)
             expect.fail();
         }
         res = await service.getList("00001");
         if(res.length === 1){
-            expect(staff3).toEqual(res[0]);
+            compare(staff3, res[0]);
         }else{
             console.log(`list2: ${res.length}`)
             expect.fail();
         }
         res = await service.getDr("00002");
         if(res.length === 1){
-            expect(staff4).toEqual(res[0]);
+            compare(staff4, res[0]);
         }else{
             console.log(`list3: ${res.length}`)
             expect.fail();

@@ -1,16 +1,44 @@
 import { describe, test, expect } from "vitest"
-import { AppointmentRepository } from "../infra/appointmentRepository.ts"
-import { ReplyRepository } from "../infra/replyRepository.ts"
+import { AppointmentRepository } from "../infra/rdb/appointmentRepository.ts"
+import { ReplyRepository } from "../infra/rdb/replyRepository.ts"
 import { ReplyService, ReplyListService } from "./replyService.ts"
 import { referral, referral2, referral3, reply, reply2, reply3, reply4 } from
     "../infra/testdata/reply.ts"
 import { patient } from "../infra/testdata/patient.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
+import { insert as insertFac, del as delFac } from "../infra/testdata/facility.ts"
+import { insert as insertPat, del as delPat } from "../infra/testdata/patient.ts"
+import { insert as insertDept, del as delDept } from "../infra/testdata/dept.ts"
+import { insert as insertDr, del as delDr } from "../infra/testdata/dr.ts"
+import { insert as insertUser, del as delUser } from "../infra/testdata/user.ts"
+import { insert as insertCls, del as delCls } from "../infra/testdata/classification.ts"
+import { FacilityRepository } from "../infra/rdb/facilityRepository.ts"
+import { PatientRepository } from "../infra/rdb/patientRepository.ts"
+import { DepartmentRepository } from "../infra/rdb/departmentRepository.ts"
+import { DrRepository } from "../infra/rdb/drRepository.ts"
+import { UserRepository } from "../infra/rdb/userRepository.ts"
+import { ClassificationRepository } from "../infra/rdb/classificationRepository.ts"
+import { compare } from "../infra/testdata/util.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("reply service", () => {
+    test("prepare", async () => {
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoDept = new DepartmentRepository(BASE);
+        const repoDr = new DrRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        const repoCls = new ClassificationRepository(BASE);
+        await insertFac(repoFac);
+        await insertPat(repoPat);
+        await insertDept(repoDept);
+        await insertDr(repoDr);
+        await insertUser(repoUser);
+        await insertCls(repoCls);
+    });
+
     test("insert", async () => {
         const repo = new AppointmentRepository(BASE);
         let res1 = await repo.insert(referral);
@@ -57,19 +85,19 @@ describe("reply service", () => {
         const service = new ReplyListService(rerepo);
         let res = await service.get(reply.id);
         if(res && res.replies && res.replies.length > 0){
-            expect(reply).toEqual(res.replies[0]);
+            compare(reply, res.replies[0]);
         }else{
             expect.fail();
         }
         res = await service.get(reply2.id);
         if(res && res.replies && res.replies.length > 0){
-            expect(reply2).toEqual(res.replies[0]);
+            compare(reply2, res.replies[0]);
         }else{
             expect.fail();
         }
         res = await service.get(reply4.id);
         if(res && res.replies && res.replies.length > 0){
-            expect(reply4).toEqual(res.replies[0]);
+            compare(reply4, res.replies[0]);
         }else{
             expect.fail();
         }
@@ -84,11 +112,11 @@ describe("reply service", () => {
                 let exist = false;
                 for(const rep of ref.replies){
                     if(rep.id === reply.id){
-                        expect(reply).toEqual(rep);
+                        compare(reply, rep);
                     }else if(rep.id === reply2.id){
-                        expect(reply2).toEqual(rep);
+                        compare(reply2, rep);
                     }else if(rep.id === reply4.id){
-                        expect(reply4).toEqual(rep);
+                        compare(reply4, rep);
                     }else{
                         expect.fail();
                     }
@@ -111,7 +139,7 @@ describe("reply service", () => {
                 let exist = false;
                 for(const rep of ref.replies){
                     if(rep.id === reply2.id){
-                        expect(reply2).toEqual(rep);
+                        compare(reply2, rep);
                     }
                     exist = true;
                 }
@@ -137,9 +165,9 @@ describe("reply service", () => {
                 let exist = false;
                 for(const rep of ref.replies){
                     if(rep.id === reply.id){
-                        expect(reply).toEqual(rep);
+                        compare(reply, rep);
                     }else if(rep.id === reply4.id){
-                        expect(reply4).toEqual(rep);
+                        compare(reply4, rep);
                     }else{
                         expect.fail();
                     }
@@ -180,5 +208,20 @@ describe("reply service", () => {
         await service.delete(reply4);
         res2 = await rerepo.read(reply4.id);
         expect(res2).toBeUndefined();
+    });
+
+    test("cleanUp", async () => {
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoDept = new DepartmentRepository(BASE);
+        const repoDr = new DrRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        const repoCls = new ClassificationRepository(BASE);
+        await delFac(repoFac);
+        await delPat(repoPat);
+        await delDept(repoDept);
+        await delDr(repoDr);
+        await delUser(repoUser);
+        await delCls(repoCls);
     });
 });

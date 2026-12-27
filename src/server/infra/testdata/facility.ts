@@ -3,6 +3,7 @@ import type { IFacilityRepository } from "../../domain/facilityService.ts"
 import type { Facility, Contact } from "../../domain/facility.ts"
 import { addressData } from "./address.ts"
 import { user, user2 } from "./user.ts"
+import { compare } from "./util.ts"
 export { toFac } from "../../lib/types.ts"
 
 export const facility: Facility = {
@@ -98,14 +99,6 @@ export const facility4: Facility = {
   updatedAt: "2023-11-01T00:00:00Z",
 }
 
-function omitTimestamps(val: Facility|undefined): Omit<Facility, "updatedAt"|"updatedBy"|"createdAt"|"createdBy">|undefined {
-  if(val){
-    const {createdAt, createdBy, updatedAt, updatedBy, ...value} = val;
-    return value;
-  }
-  return undefined;
-}
-
 export async function insert(repo: IFacilityRepository){
   let res = await repo.insert(facility);
   expect(res).toBe(true);
@@ -120,14 +113,14 @@ export async function update(repo: IFacilityRepository){
 }
 export async function read(repo: IFacilityRepository){
   let res = await repo.read(facility.id);
-  expect(omitTimestamps(facility3)).toEqual(omitTimestamps(res));
+  compare(facility3, res);
   res = await repo.read(facility2.id);
-  expect(omitTimestamps(facility2)).toEqual(omitTimestamps(res));
+  compare(facility2, res);
 }
 export async function list(repo: IFacilityRepository){
   let res = await repo.list("たこやき");
   if(res.length === 1){
-    expect(omitTimestamps(facility3)).toEqual(omitTimestamps(res[0]));
+    compare(facility3, res[0]);
   }else{
     console.log(`list1: ${res.length}`);
     expect.fail();
@@ -136,9 +129,9 @@ export async function list(repo: IFacilityRepository){
   if(res.length === 2){
     for(const r of res){
       if(r.id === facility3.id) {
-        expect(omitTimestamps(facility3)).toEqual(omitTimestamps(r));
+        compare(facility3, r);
       }else if(r.id === facility2.id) {
-        expect(omitTimestamps(facility2)).toEqual(omitTimestamps(r));
+        compare(facility2, r);
       }
     }
   }else{

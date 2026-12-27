@@ -20,6 +20,7 @@ import { insert as insertDept, del as delDept } from "./dept.ts"
 import { insert as insertDr, del as delDr } from "./dr.ts"
 import { insert as insertUser, del as delUser } from "./user.ts"
 import { insert as insertCls, del as delCls } from "./classification.ts"
+import { compare } from "./util.ts"
 
 export const referral = appointment;
 export const referral2 = appointment2;
@@ -76,15 +77,6 @@ export const reply4: Reply = {
   updatedAt: "2024-06-07T12:34:56Z",
 }
 
-function omitTimestamps(val: Reply|undefined): Omit<Reply, "updatedAt">|undefined {
-  if(val){
-    const {updatedAt, ...value} = val;
-    return value;
-  }else{
-    return undefined;
-  }
-}
-
 export async function prepare(repoApp: IAppointmentRepository,
     repoUser?: IUserRepository, repoPat?: IPatientRepository,
     repoDept?: IDepartmentRepository, repoDr?: IDrRepository,
@@ -126,19 +118,19 @@ export async function update(repo: IReplyRepository){
 export async function read(repo: IReplyRepository){
   let res = await repo.read(reply.id);
   if(res){
-    expect(omitTimestamps(reply)).toEqual(omitTimestamps(res.replies[0]));
+    compare(reply, res.replies[0]);
   }else{
     expect.fail();
   }
   res = await repo.read(reply2.id);
   if(res){
-    expect(omitTimestamps(reply2)).toEqual(omitTimestamps(res.replies[0]));
+    compare(reply2, res.replies[0]);
   }else{
     expect.fail();
   }
   res = await repo.read(reply4.id);
   if(res){
-    expect(omitTimestamps(reply4)).toEqual(omitTimestamps(res.replies[0]));
+    compare(reply4, res.replies[0]);
   }else{
     expect.fail();
   }
@@ -149,11 +141,11 @@ export async function list(repo: IReplyRepository){
     for(const ref of res){
       for(const rep of ref.replies){
         if(rep.id === reply.id){
-          expect(omitTimestamps(reply)).toEqual(omitTimestamps(rep));
+          compare(reply, rep);
         }else if(rep.id === reply2.id){
-          expect(omitTimestamps(reply2)).toEqual(omitTimestamps(rep));
+          compare(reply2, rep);
         }else if(rep.id === reply4.id){
-          expect(omitTimestamps(reply4)).toEqual(omitTimestamps(rep));
+          compare(reply4, rep);
         }else{
           expect(ref.id === referral3.id);
         }

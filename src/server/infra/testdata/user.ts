@@ -72,6 +72,23 @@ export const user_inquiry: AuthUser = {
   locked: false,
   failCount: 0,
 }
+export const userWeb: AuthUser = {
+  id: "webapp",
+  name: "Web予約",
+  department: "9999",
+  base: BASE,
+  authFacility: 0,
+  authReferral: 0,
+  authActivity: 0,
+  authMaster: 0,
+  authStatistics: 0,
+  authWeb: 0,
+  authLog: 0,
+  facilityId: "",
+  password: "",
+  locked: false,
+  failCount: 0,
+}
 
 export async function insert(repo: IUserRepository){
   let res = await repo.insert(user);

@@ -1,11 +1,11 @@
 import { describe, test, expect } from "vitest"
-import { WebMasterRepository } from "../infra/webMasterRepository.ts"
+import { WebMasterRepository } from "../infra/rdb/webMasterRepository.ts"
 import { WebMasterService } from "./webMasterService.ts"
 import { master, master2, master3, master4 } from "../infra/testdata/webMaster.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("webmaster service", () => {
     test("insert", async()=>{

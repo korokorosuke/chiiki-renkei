@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest"
-import { WebAppRepository } from "../infra/webAppointmentRepository.ts"
+import { WebAppRepository } from "../infra/rdb/webAppointmentRepository.ts"
 import type { WebAppointment } from "./webAppointment.ts"
 import { facility, facility2, toFac } from "../infra/testdata/facility.ts"
 import { patient, patient2, patient6, patient4, patientNoId } from "../infra/testdata/patient.ts"
@@ -8,8 +8,17 @@ import { department, department2 } from "../infra/testdata/webDept.ts"
 import { user } from "../infra/testdata/user.ts"
 import { initWebDr } from "../lib/types.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 import { WebAppService } from "./webAppointmentService.ts"
+import { insert as insertDept, del as delDept } from "../infra/testdata/webDept.ts"
+import { insert as insertDr, del as delDr } from "../infra/testdata/webDr.ts"
+import { insert as insertUser, del as delUser } from "../infra/testdata/user.ts"
+import { FacilityRepository } from "../infra/rdb/facilityRepository.ts"
+import { PatientRepository } from "../infra/rdb/patientRepository.ts"
+import { WebDepartmentRepository } from "../infra/rdb/webDepartmentRepository.ts"
+import { WebDrRepository } from "../infra/rdb/webDrRepository.ts"
+import { UserRepository } from "../infra/rdb/userRepository.ts"
+import { compare } from "../infra/testdata/util.ts"
 
 const appointment: WebAppointment = {
     id: "0001-00001",
@@ -232,14 +241,26 @@ const appointment_nodate3: WebAppointment = {
     updatedAt: "2024-06-07T12:34:56Z",
 }
 
-Kv.test = true;
-
-function omitTimestamps(val: WebAppointment): Omit<WebAppointment, "createdAt" | "updatedAt"> {
-  const {createdAt, updatedAt, ...value} = val;
-  return value;
-}
+Db.test = true;
 
 describe("webappointment service", () => {
+    test("prepare", async () => {
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoDept = new WebDepartmentRepository(BASE);
+        const repoDr = new WebDrRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        await repoPat.insert(patient);
+        await repoPat.insert(patient2);
+        await repoPat.insert(patient6);
+        await repoPat.insert(patient4);
+        await repoPat.insert(patientNoId);
+        await repoFac.insert(facility);
+        await repoFac.insert(facility2);
+        await insertDept(repoDept);
+        await insertDr(repoDr);
+        await insertUser(repoUser);
+    });
     test("insert", async () => {
         const repo = new WebAppRepository(BASE);
         const service = new WebAppService(repo);
@@ -304,9 +325,9 @@ describe("webappointment service", () => {
         if(res.length === 2){
             for(const a of res){
                 if(a.id === appointment3.id){
-                    expect(omitTimestamps(appointment3)).toEqual(omitTimestamps(a));
+                    compare(appointment3, a);
                 }else{
-                    expect(omitTimestamps(appointment_noid2)).toEqual(omitTimestamps(a));
+                    compare(appointment_noid2, a);
                 }
             }
         }else{
@@ -317,17 +338,17 @@ describe("webappointment service", () => {
         if(res.length === 6){
             for(const a of res){
                 if(a.id === appointment3.id){
-                    expect(omitTimestamps(appointment3)).toEqual(omitTimestamps(a));
+                    compare(appointment3, a);
                 }else if(a.id === appointment4.id){
-                    expect(omitTimestamps(appointment4)).toEqual(omitTimestamps(a));
+                    compare(appointment4, a);
                 }else if(a.id === appointment5.id){
-                    expect(omitTimestamps(appointment5)).toEqual(omitTimestamps(a));
+                    compare(appointment5, a);
                 }else if(a.id === appointment_noid3.id){
-                    expect(omitTimestamps(appointment_noid3)).toEqual(omitTimestamps(a));
+                    compare(appointment_noid3, a);
                 }else if(a.id === appointment_noid2.id){
-                    expect(omitTimestamps(appointment_noid2)).toEqual(omitTimestamps(a));
+                    compare(appointment_noid2, a);
                 }else if(a.id === appointment_nodate3.id){
-                    expect(omitTimestamps(appointment_nodate3)).toEqual(omitTimestamps(a));
+                    compare(appointment_nodate3, a);
                 }else{
                     expect.fail();
                 }
@@ -345,9 +366,9 @@ describe("webappointment service", () => {
         if(res.length === 2){
             for(const a of res){
                 if(a.id === appointment3.id){
-                    expect(omitTimestamps(appointment3)).toEqual(omitTimestamps(a));
+                    compare(appointment3, a);
                 }else{
-                    expect(omitTimestamps(appointment_nodate2)).toEqual(omitTimestamps(a));
+                    compare(appointment_nodate2, a);
                 }
             }
         }else{
@@ -357,7 +378,7 @@ describe("webappointment service", () => {
         const res3 = await service.getList({patientId: patient6.id});
         if(res.length === 2){
             for(const a of res3){
-                expect(omitTimestamps(appointment_nodate3)).toEqual(omitTimestamps(a));
+                compare(appointment_nodate3, a);
             }
         }else{
             console.log(`list2: ${res.length}`)
@@ -370,7 +391,7 @@ describe("webappointment service", () => {
         const service = new WebAppService(repo);
         const res = await service.getList({facilityId: facility2.id});
         if(res.length === 1){
-            expect(omitTimestamps(appointment5)).toEqual(omitTimestamps(res[0]));
+            compare(appointment5, res[0]);
         }else{
             console.log(`list1: ${res.length}`)
             expect.fail();
@@ -382,7 +403,7 @@ describe("webappointment service", () => {
         const service = new WebAppService(repo);
         const res = await service.getConsultation(facility.id);
         if(res.length === 1){
-            expect(omitTimestamps(appointment_nodate2)).toEqual(omitTimestamps(res[0]));
+            compare(appointment_nodate2, res[0]);
         }else{
             console.log(`list1: ${res.length}`)
             expect.fail();
@@ -394,7 +415,7 @@ describe("webappointment service", () => {
         const service = new WebAppService(repo);
         const res = await service.getNoID();
         if(res.length === 1){
-            expect(omitTimestamps(appointment_noid3)).toEqual(omitTimestamps(res[0]));
+            compare(appointment_noid3, res[0]);
         }else{
             console.log(`list1: ${res.length}`)
             expect.fail();
@@ -435,5 +456,23 @@ describe("webappointment service", () => {
         expect(res2).toBeUndefined();
         await service.delete(appointment_noid3);
         res = await repo.read(appointment_noid3.id);
+    });
+
+    test("cleanUp", async () => {
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoDept = new WebDepartmentRepository(BASE);
+        const repoDr = new WebDrRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        await repoPat.delete(patient);
+        await repoPat.delete(patient2);
+        await repoPat.delete(patient6);
+        await repoPat.delete(patient4);
+        await repoPat.delete(patientNoId);
+        await repoFac.delete(facility);
+        await repoFac.delete(facility2);
+        await delDept(repoDept);
+        await delDr(repoDr);
+        await delUser(repoUser);
     });
 });

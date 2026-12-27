@@ -2,6 +2,7 @@ import { expect } from "vitest"
 import type { IStaffRepository } from "../../domain/staffService.ts"
 import type { Staff } from "../../domain/staff.ts"
 import { user } from "./user.ts"
+import { compare } from "./util.ts"
 
 export const staff: Staff = {
   id: "00001",
@@ -56,15 +57,6 @@ export const staff4: Staff = {
   updatedAt: "2020-01-01T00:00:00Z"
 }
 
-function omitTimestamps(val: Staff|undefined): Omit<Staff, "updatedAt"|"updatedBy">|undefined {
-  if(val){
-    const {updatedAt, updatedBy, ...value} = val;
-    return value;
-  }else{
-    return undefined;
-  }
-}
-
 export async function insert(repo: IStaffRepository){
   let res = await repo.insert(staff);
   expect(res).toBe(true);
@@ -79,18 +71,18 @@ export async function update(repo: IStaffRepository){
 }
 export async function read(repo: IStaffRepository){
   let res = await repo.read(staff.id);
-  expect(omitTimestamps(staff3)).toEqual(omitTimestamps(res));
+  compare(staff3, res);
   res = await repo.read(staff2.id);
-  expect(omitTimestamps(staff2)).toEqual(omitTimestamps(res));
+  compare(staff2, res);
 }
 export async function list(repo: IStaffRepository){
   let res = await repo.list({facilityid: "00001", dr: false, hidden: true});
   if(res.length === 2){
     for(const r of res){
       if(staff3.id === r.id){
-        expect(omitTimestamps(staff3)).toEqual(omitTimestamps(r));
+        compare(staff3, r);
       }else if(staff2.id === r.id){
-        expect(omitTimestamps(staff2)).toEqual(omitTimestamps(r));
+        compare(staff2, r);
       }else{
         expect.fail();
       }
@@ -101,14 +93,14 @@ export async function list(repo: IStaffRepository){
   }
   res = await repo.list({facilityid: "00001", dr: false, hidden: false});
   if(res.length === 1){
-    expect(omitTimestamps(staff3)).toEqual(omitTimestamps(res[0]));
+    compare(staff3, res[0]);
   }else{
     console.log(`list2: ${res.length}`);
     expect.fail();
   }
   res = await repo.list({facilityid: "00002", dr: true, hidden: true});
   if(res.length === 1){
-    expect(omitTimestamps(staff4)).toEqual(omitTimestamps(res[0]));
+    compare(staff4, res[0]);
   }else{
     console.log(`list3: ${res.length}`);
     expect.fail();

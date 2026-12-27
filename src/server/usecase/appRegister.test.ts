@@ -1,21 +1,45 @@
 import { describe, test, expect } from "vitest"
 import { AppointmentService } from "../domain/appointmentService.ts"
-import { AppointmentRepository } from "../infra/appointmentRepository.ts"
+import { AppointmentRepository } from "../infra/rdb/appointmentRepository.ts"
 import { BASE } from "../infra/testdata/settings.ts"
 import { appointment, appointment2, appointment3, appointment4, appointment5 } from "../infra/testdata/appointment.ts"
 import { patient } from "../infra/testdata/patient.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 import { AppointmentRegistration } from "./appointmentRegistration.ts"
 import { AnswerRegistration } from "./answerRegistration.ts"
 import { AnswerService } from "../domain/answerService.ts"
 import { QuestionnaireService } from "../domain/questionnaireService.ts"
-import { AnswerRepository } from "../infra/answerRepository.ts"
-import { AnswerPasswordRepository } from "../infra/answerPasswordRepository.ts"
-import { QuestionnaireRepository } from "../infra/questionnaireRepository.ts"
+import { AnswerRepository } from "../infra/rdb/answerRepository.ts"
+import { AnswerPasswordRepository } from "../infra/rdb/answerPasswordRepository.ts"
+import { QuestionnaireRepository } from "../infra/rdb/questionnaireRepository.ts"
+import { insert as insertFac, del as delFac } from "../infra/testdata/facility.ts"
+import { insert as insertPat, del as delPat } from "../infra/testdata/patient.ts"
+import { insert as insertDept, del as delDept } from "../infra/testdata/dept.ts"
+import { insert as insertDr, del as delDr } from "../infra/testdata/dr.ts"
+import { insert as insertUser, del as delUser } from "../infra/testdata/user.ts"
+import { FacilityRepository } from "../infra/rdb/facilityRepository.ts"
+import { PatientRepository } from "../infra/rdb/patientRepository.ts"
+import { DepartmentRepository } from "../infra/rdb/departmentRepository.ts"
+import { DrRepository } from "../infra/rdb/drRepository.ts"
+import { UserRepository } from "../infra/rdb/userRepository.ts"
+import { compare } from "../infra/testdata/util.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("appointment registration", () => {
+    test("prepare", async () => {
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoDept = new DepartmentRepository(BASE);
+        const repoDr = new DrRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        await insertFac(repoFac);
+        await insertPat(repoPat);
+        await insertDept(repoDept);
+        await insertDr(repoDr);
+        await insertUser(repoUser);
+    });
+
     test("insert", async () => {
         const repo = new AppointmentRepository(BASE);
         const service = new AppointmentService(repo);
@@ -67,7 +91,7 @@ describe("appointment registration", () => {
         const service = new AppointmentService(repo);
         let res = await service.getListByDate("2024-06-07", "2024-06-07");
         if(res.length === 1){
-            expect(appointment3).toEqual(res[0]);
+            compare(appointment3, res[0]);
         }else{
             console.log(res[0]);
             console.log(res[1]);
@@ -76,17 +100,22 @@ describe("appointment registration", () => {
         }
         res = await service.getListByDate("2024-06-01", "2999-12-31");
         if(res.length === 2){
-            expect(appointment3).toEqual(res[0]);
-            expect(appointment4).toEqual(res[1]);
-            appointment3.id = res[0].id;
-            appointment4.id = res[1].id;
+            for (const r of res) {
+                if (appointment3.id === r.id) {
+                    compare(appointment3, r);
+                } else if (appointment4.id === r.id) {
+                    compare(appointment4, r);
+                } else {
+                    expect.fail();
+                }
+            }
         }else{
             console.log(`list2: ${res.length}`)
             expect.fail();
         }
         let res2 = await repo.list({fromDate:"2024-06-07", toDate:"2024-06-07"});
         if(res2.length === 1){
-            expect(appointment3).toEqual(res2[0]);
+            compare(appointment3, res2[0]);
         }else{
             console.log(res2[0]);
             console.log(res2[1]);
@@ -95,8 +124,15 @@ describe("appointment registration", () => {
         }
         res2 = await repo.list({fromDate:"2024-06-01"});
         if(res2.length === 2){
-            expect(appointment3).toEqual(res2[0]);
-            expect(appointment4).toEqual(res2[1]);
+            for (const r of res) {
+                if (appointment3.id === r.id) {
+                    compare(appointment3, r);
+                } else if (appointment4.id === r.id) {
+                    compare(appointment4, r);
+                } else {
+                    expect.fail();
+                }
+            }
         }else{
             console.log(`list4: ${res2.length}`)
             expect.fail();
@@ -107,13 +143,13 @@ describe("appointment registration", () => {
         const repo = new AppointmentRepository(BASE);
         const service = new AppointmentService(repo);
         let res = await service.get(appointment3.id);
-        expect(appointment3).toEqual(res);
+        compare(appointment3, res);
         res = await service.get(appointment4.id);
-        expect(appointment4).toEqual(res);
+        compare(appointment4, res);
         let res2 = await repo.read(appointment3.id);
-        expect(appointment3).toEqual(res2);
+        compare(appointment3, res2);
         res2 = await repo.read(appointment4.id);
-        expect(appointment4).toEqual(res2);
+        compare(appointment4, res2);
     });
 
     test("patient", async () => {
@@ -121,14 +157,14 @@ describe("appointment registration", () => {
         const service = new AppointmentService(repo);
         const res = await service.getListByPatient(patient.id);
         if(res.length === 1){
-            expect(appointment3).toEqual(res[0]);
+            compare(appointment3, res[0]);
         }else{
             console.log(`list1: ${res.length}`)
             expect.fail();
         }
         const res2 = await repo.list({patientId: patient.id});
         if(res2.length === 1){
-            expect(appointment3).toEqual(res2[0]);
+            compare(appointment3, res2[0]);
         }else{
             console.log(`list2: ${res2.length}`)
             expect.fail();
@@ -160,5 +196,18 @@ describe("appointment registration", () => {
         expect(list.length).toBe(0);
         list = await ansservice.getListByPatient(appointment4.patient.id);
         expect(list.length).toBe(0);
+    });
+
+    test("cleanUp", async () => {
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoDept = new DepartmentRepository(BASE);
+        const repoDr = new DrRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        await delFac(repoFac);
+        await delPat(repoPat);
+        await delDept(repoDept);
+        await delDr(repoDr);
+        await delUser(repoUser);
     });
 });

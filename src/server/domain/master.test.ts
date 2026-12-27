@@ -1,21 +1,19 @@
 import { describe, test, expect } from "vitest"
-import { MasterRepository } from "../infra/masterRepository.ts"
+import { MasterRepository } from "../infra/rdb/masterRepository.ts"
 import { MasterService } from "./masterService.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 
 const data = ["あああ","いいい","ううう"];
 const data2 = ["あああ","いいい","うううう"];
 const data3 = ["あああ","いいい","うううう","えええ"];
 
-Kv.test = true;
+Db.test = true;
 
 describe("master service", () => {
     test("prepare", async () => {
-      const kv = new Kv();
-      const con = await kv.open();
-      await con.set(["kind"], data);
-      kv.close();
+      const repo = new MasterRepository(BASE);
+      repo.update("kind", data);
     });
 
     test("update", async () => {

@@ -5,6 +5,7 @@ import type { IUserRepository } from "../../domain/userService.ts"
 import type { Activity } from "../../domain/activity.ts"
 import { facility, facility2, toFac } from "./facility.ts"
 import { user, toUser } from "./user.ts"
+import { compare } from "./util.ts"
 
 export const activity: Activity = {
   id: "0001-00001",
@@ -79,14 +80,6 @@ export const activity6: Activity = {
   updatedAt: "2024-06-07T10:30Z",
 }
 
-function omitTimestamps(val: Activity|undefined): Omit<Activity, "updatedAt">|undefined {
-  if(val){
-    const {updatedAt, ...value} = val;
-    return value;
-  }
-  return undefined;
-}
-
 export async function prepare(repoFac: IFacilityRepository, repoUser: IUserRepository){
   await repoFac.insert(facility);
   await repoFac.insert(facility2);
@@ -113,17 +106,17 @@ export async function update(repo: IActivityRepository){
 
 export async function read(repo: IActivityRepository){
   let res = await repo.read(activity3.id);
-  expect(omitTimestamps(activity3)).toEqual(omitTimestamps(res));
+  compare(activity3, res);
   res = await repo.read(activity4.id);
-  expect(omitTimestamps(activity4)).toEqual(omitTimestamps(res));
+  compare(activity4, res);
   res = await repo.read(activity6.id);
-  expect(omitTimestamps(activity6)).toEqual(omitTimestamps(res));
+  compare(activity6, res);
 }
 
 export async function list(repo: IActivityRepository){
   let res = await repo.list({fromDate:"2024-06-10", toDate: "2024-06-10"});
   if(res.length === 1){
-    expect(omitTimestamps(activity3)).toEqual(omitTimestamps(res[0]));
+    compare(activity3, res[0]);
   }else{
     console.log(`list1: ${res.length}`)
     expect.fail();
@@ -132,11 +125,11 @@ export async function list(repo: IActivityRepository){
   if(res.length === 3){
     for(const r of res){
       if(activity3.id === r.id){
-        expect(omitTimestamps(activity3)).toEqual(omitTimestamps(r));
+        compare(activity3, r);
       }else if(activity4.id === r.id){
-        expect(omitTimestamps(activity4)).toEqual(omitTimestamps(r));
+        compare(activity4, r);
       }else if(activity6.id === r.id){
-        expect(omitTimestamps(activity6)).toEqual(omitTimestamps(r));
+        compare(activity6, r);
       }else{
         expect.fail();
       }
@@ -150,15 +143,15 @@ export async function list(repo: IActivityRepository){
 export async function facilityList(repo: IActivityRepository){
   let res = await repo.list({facilityId: "0001"});
   if(res.length === 2){
-    expect(omitTimestamps(activity3)).toEqual(omitTimestamps(res[0]));
-    expect(omitTimestamps(activity6)).toEqual(omitTimestamps(res[1]));
+    compare(activity3, res[0]);
+    compare(activity6, res[1]);
   }else{
     console.log(`facility1: ${res.length}`)
     expect.fail();
   }
   res = await repo.list({facilityId: "0002"});
   if(res.length === 1){
-    expect(omitTimestamps(activity4)).toEqual(omitTimestamps(res[0]));
+    compare(activity4, res[0]);
   }else{
     console.log(`facility2: ${res.length}`)
     expect.fail();

@@ -1,11 +1,12 @@
 import { describe, test, expect } from "vitest"
-import { FacilityRepository } from "../infra/facilityRepository.ts"
+import { FacilityRepository } from "../infra/rdb/facilityRepository.ts"
 import { FacilityService } from "./facilityService.ts"
 import { facility, facility2, facility3 } from "../infra/testdata/facility.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
+import { compare } from "../infra/testdata/util.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("facilit servicey", () => {
     test("insert", async () => {
@@ -28,9 +29,9 @@ describe("facilit servicey", () => {
         const repo = new FacilityRepository(BASE);
         const service = new FacilityService(repo);
         let res = await service.get(facility.id);
-        expect(facility3).toEqual(res);
+        compare(facility3, res);
         res = await service.get(facility2.id);
-        expect(facility2).toEqual(res);
+        compare(facility2, res);
     });
 
     test("list", async () => {
@@ -38,15 +39,22 @@ describe("facilit servicey", () => {
         const service = new FacilityService(repo);
         let res = await service.getList({name: "たこやき"});
         if(res.length === 1){
-            expect(facility3).toEqual(res[0]);
+            compare(facility3, res[0]);
         }else{
             console.log(`list1: ${res.length}`)
             expect.fail();
         }
         res = await service.getList({name: "病院"});
         if(res.length === 2){
-            expect(facility3).toEqual(res[0]);
-            expect(facility2).toEqual(res[1]);
+              for (const r of res) {
+                if (facility3.id === r.id) {
+                    compare(facility3, r);
+                } else if (facility2.id === r.id) {
+                    compare(facility2, r);
+                } else {
+                    expect.fail();
+                }
+            }
         }else{
             console.log(`list2: ${res.length}`)
             expect.fail();

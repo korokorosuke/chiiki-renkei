@@ -1,17 +1,18 @@
 import { describe, test, expect } from "vitest"
-import { AppointmentRepository } from "../infra/appointmentRepository.ts"
-import { AnswerRepository } from "../infra/answerRepository.ts"
-import { AnswerPasswordRepository } from "../infra/answerPasswordRepository.ts"
+import { AppointmentRepository } from "../infra/rdb/appointmentRepository.ts"
+import { AnswerRepository } from "../infra/rdb/answerRepository.ts"
+import { AnswerPasswordRepository } from "../infra/rdb/answerPasswordRepository.ts"
 import { AnswerService } from "../domain/answerService.ts"
 import { AnswerRegistration } from "./answerRegistration.ts"
 import { QuestionnaireService } from "../domain/questionnaireService.ts"
-import { QuestionnaireRepository } from "../infra/questionnaireRepository.ts"
+import { QuestionnaireRepository } from "../infra/rdb/questionnaireRepository.ts"
 import { questionnaire3, questionnaire4, questionnaire5 } from "../infra/testdata/questionnaire.ts"
 import { appointment, appointment6 } from "../infra/testdata/appointment.ts"
+import { PatientRepository } from "../infra/rdb/patientRepository.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("answer registration", () => {
     test("prepare", async () => {
@@ -27,7 +28,11 @@ describe("answer registration", () => {
         expect(res).toBe(true);
         res = await qrepo.insert(questionnaire5);
         expect(res).toBe(true);
+        const repoPat = new PatientRepository(BASE);
+        await repoPat.insert(appointment.patient);
+        await repoPat.insert(appointment6.patient);
     });
+
     test("insert", async()=>{
         const repo = new AnswerRepository(BASE);
         const service = new AnswerService(repo,
@@ -94,8 +99,14 @@ describe("answer registration", () => {
         for(const q of qlist){
             await qrepo.delete(q);
         }
+    });
+
+    test("cleanUp", async () => {
         const apprepo = new AppointmentRepository(BASE);
         await apprepo.delete(appointment);
         await apprepo.delete(appointment6);
+        const repoPat = new PatientRepository(BASE);
+        await repoPat.delete(appointment.patient);
+        await repoPat.delete(appointment6.patient);
     });
 });

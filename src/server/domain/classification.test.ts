@@ -1,11 +1,11 @@
 import { describe, test, expect } from "vitest"
-import { ClassificationRepository } from "../infra/classificationRepository.ts"
+import { ClassificationRepository } from "../infra/rdb/classificationRepository.ts"
 import { ClassificationService } from "./classificationService.ts"
 import { classification1, classification2, classification3, classification4 } from "../infra/testdata/classification.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("Classification service", () => {
     test("insert", async()=>{

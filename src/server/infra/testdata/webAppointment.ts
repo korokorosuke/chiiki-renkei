@@ -18,6 +18,7 @@ import { insert as insertDept, del as delDept } from "./webDept.ts"
 import { insert as insertDr, del as delDr } from "./webDr.ts"
 import { insert as insertUser, del as delUser } from "./user.ts"
 import { DATE_EMPTY } from "../../domain/webAppointmentService.ts"
+import { compare } from "./util.ts"
 
 const appointment: WebAppointment = {
   id: "0001-00001",
@@ -151,18 +152,22 @@ const appointment8: WebAppointment = {
   updatedBy: user,
   updatedAt: "2024-06-07 12:34:56",
 }
-
-function omitData(val: WebAppointment|undefined): Omit<WebAppointment, "updatedAt"|"updatedBy"|"createdAt"|"createdBy">|undefined {
-  if(val){
-    const {createdAt, createdBy, updatedAt, updatedBy, force, ...value} = val;
-    let app: Omit<WebAppointment, "updatedAt"|"updatedBy"|"createdAt"|"createdBy">
-    if(val.force){
-      app = {...value, force: true};
-    }
-    app = value;
-    return app;
-  }
-  return undefined;
+const appointment9: WebAppointment = {
+  id: "0009-11111",
+  patient: patient2,
+  date: DATE_EMPTY,
+  time: "",
+  facility: toFac(facility),
+  department: department2,
+  dr: initWebDr(),
+  facPatientId: "",
+  mainComplaint: "",
+  cancel: false,
+  consultation: {first: "2024-06-20", second: "", etc: ""},
+  createdBy: user,
+  createdAt: "2024-06-07 12:34:56",
+  updatedBy: user,
+  updatedAt: "2024-06-07 12:34:56",
 }
 
 export async function prepare(
@@ -194,6 +199,8 @@ export async function insert(repo: IWebAppRepository){
   expect(res).toBe(true);
   res = await repo.insert(appointment7);
   expect(res).toBe(true);
+  res = await repo.insert(appointment9);
+  expect(res).toBe(true);
 }
 export async function update(repo: IWebAppRepository){
   let res = await repo.update(appointment3);
@@ -207,17 +214,17 @@ export async function update(repo: IWebAppRepository){
 }
 export async function read(repo: IWebAppRepository){
   let res = await repo.read(appointment3.id);
-  expect(omitData(appointment3)).toEqual(omitData(res));
+  compare(appointment3, res);
   res = await repo.read(appointment4.id);
-  expect(omitData(appointment4)).toEqual(omitData(res));
+  compare(appointment4, res);
+  res = await repo.read(appointment9.id);
+  compare(appointment9, res);
 }
 export async function list(repo: IWebAppRepository){
   let res = await repo.list({fromDate:"2024-06-07", toDate: "2024-06-07"});
   if(res.length === 1){
-    expect(omitData(appointment3)).toEqual(omitData(res[0]));
+    compare(appointment3, res[0]);
   }else{
-    console.log(res[0]);
-    console.log(res[1]);
     console.log(`list1: ${res.length}`)
     expect.fail();
   }
@@ -225,13 +232,13 @@ export async function list(repo: IWebAppRepository){
   if(res.length === 4){
     for(const r of res){
       if(r.id === appointment3.id){
-        expect(omitData(appointment3)).toEqual(omitData(r));
+        compare(appointment3, r);
       }else if(r.id === appointment4.id){
-        expect(omitData(appointment4)).toEqual(omitData(r));
+        compare(appointment4, r);
       }else if(r.id === appointment6.id){
-        expect(omitData(appointment6)).toEqual(omitData(r));
+        compare(appointment6, r);
       }else if(r.id === appointment8.id){
-        expect(omitData(appointment8)).toEqual(omitData(r));
+        compare(appointment8, r);
       }else{
         expect.fail();
       }
@@ -244,7 +251,7 @@ export async function list(repo: IWebAppRepository){
 export async function patientList(repo: IWebAppRepository){
   const res = await repo.list({patientId: appointment3.patient.id});
   if(res.length === 1){
-    expect(omitData(appointment3)).toEqual(omitData(res[0]));
+    compare(appointment3, res[0]);
   }else{
     console.log(`list1: ${res.length}`)
     expect.fail();
@@ -262,6 +269,9 @@ export async function del(repo: IWebAppRepository){
   expect(res).toBeUndefined();
   await repo.delete(appointment8);
   res = await repo.read(appointment8.id);
+  expect(res).toBeUndefined();
+  await repo.delete(appointment9);
+  res = await repo.read(appointment9.id);
   expect(res).toBeUndefined();
 }
 export async function cleanUp(

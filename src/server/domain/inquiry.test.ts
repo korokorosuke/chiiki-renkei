@@ -1,15 +1,38 @@
 import { describe, test, expect } from "vitest"
-import { InquiryRepository } from "../infra/inquiryRepository.ts"
+import { InquiryRepository } from "../infra/rdb/inquiryRepository.ts"
 import { InquiryService } from "./inquiryService.ts"
 import { facility, facility2 } from "../infra/testdata/facility.ts"
 import { patient, patient2, patient6 } from "../infra/testdata/patient.ts"
 import { inquiry, inquiry2, inquiry3, inquiry4, inquiry5, inquiry6 } from "../infra/testdata/inquiry.ts"
+import { due, due2 } from "../infra/testdata/due.ts"
+import { user, user2, user_inquiry } from "../infra/testdata/user.ts"
 import { BASE } from "../infra/testdata/settings.ts"
-import { Kv } from "../infra/kv.ts"
+import { Db } from "../infra/rdb/db.ts"
+import { DueRepository } from "../infra/rdb/dueRepository.ts"
+import { FacilityRepository } from "../infra/rdb/facilityRepository.ts"
+import { PatientRepository } from "../infra/rdb/patientRepository.ts"
+import { UserRepository } from "../infra/rdb/userRepository.ts"
 
-Kv.test = true;
+Db.test = true;
 
 describe("inquiry service", () => {
+    test("prepare", async () => {
+        const repoDue = new DueRepository(BASE);
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        await repoDue.insert(due);
+        await repoDue.insert(due2);
+        await repoFac.insert(facility);
+        await repoFac.insert(facility2);
+        await repoPat.insert(patient);
+        await repoPat.insert(patient2);
+        await repoPat.insert(patient6);
+        await repoUser.insert(user);
+        await repoUser.insert(user2);
+        await repoUser.insert(user_inquiry);
+    });
+
     test("insert", async () => {
         const repo = new InquiryRepository(BASE);
         const service = new InquiryService(repo);
@@ -70,9 +93,17 @@ describe("inquiry service", () => {
         }
         res = await service.getListByDate("2024-06-01", "2999-12-31");
         if(res.length === 3){
-            expect(inquiry3).toEqual(res[0]);
-            expect(inquiry4).toEqual(res[1]);
-            expect(inquiry6).toEqual(res[2]);
+            for (const r of res) {
+                if (inquiry3.id === r.id) {
+                    expect(inquiry3).toEqual(r);
+                } else if (inquiry4.id === r.id) {
+                    expect(inquiry4).toEqual(r);
+                } else if (inquiry6.id === r.id) {
+                    expect(inquiry6).toEqual(r);
+                } else {
+                    expect.fail();
+                }
+            }
         }else{
             console.log(`list2: ${res.length}`)
             expect.fail();
@@ -112,8 +143,15 @@ describe("inquiry service", () => {
         }
         res = await service.getListByFacility(facility2.id);
         if(res.length === 2){
-            expect(inquiry4).toEqual(res[0]);
-            expect(inquiry6).toEqual(res[1]);
+            for (const r of res) {
+                if (inquiry4.id === r.id) {
+                    expect(inquiry4).toEqual(r);
+                } else if (inquiry6.id === r.id) {
+                    expect(inquiry6).toEqual(r);
+                } else {
+                    expect.fail();
+                }
+            }
         }else{
             console.log(`facility2: ${res.length}`)
             expect.fail();
@@ -134,5 +172,22 @@ describe("inquiry service", () => {
         await service.delete(inquiry6);
         res = await service.get(inquiry6.id);
         expect(res).toBeUndefined();
+    });
+
+    test("cleanUp", async () => {
+        const repoDue = new DueRepository(BASE);
+        const repoFac = new FacilityRepository(BASE);
+        const repoPat = new PatientRepository(BASE);
+        const repoUser = new UserRepository(BASE);
+        await repoDue.delete(due);
+        await repoDue.delete(due2);
+        await repoFac.delete(facility);
+        await repoFac.delete(facility2);
+        await repoPat.delete(patient);
+        await repoPat.delete(patient2);
+        await repoPat.delete(patient6);
+        await repoUser.delete(user);
+        await repoUser.delete(user2);
+        await repoUser.delete(user_inquiry);
     });
 });

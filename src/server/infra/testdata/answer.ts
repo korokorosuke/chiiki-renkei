@@ -5,6 +5,7 @@ import type { IPatientRepository } from "../../domain/patientService.ts"
 import type { IQuestionnaireRepository } from "../../domain/questionnaireService.ts"
 import type { Answer } from "../../domain/answer.ts"
 import { appointment, appointment6 } from "../../infra/testdata/appointment.ts"
+import { compare } from "../../infra/testdata/util.ts"
 
 export const answer: Answer = {
   id: "1",
@@ -242,9 +243,9 @@ export async function update(repo: IAnswerRepository){
 
 export async function read(repo: IAnswerRepository){
   let res = await repo.read(answer.id);
-  expect(answer3).toEqual(res);
+  compare(answer3, res);
   res = await repo.read(answer2.id);
-  expect(answer2).toEqual(res);
+  compare(answer2, res);
 }
 
 export async function list(repo: IAnswerRepository){
