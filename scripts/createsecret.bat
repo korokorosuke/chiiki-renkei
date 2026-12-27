@@ -1,2 +1,2 @@
-node createsecret.ts
+bun createsecret.ts
 pause

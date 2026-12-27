@@ -1,5 +1,5 @@
-node updateSchema.ts
-node createdata.ts
-node createweb.ts
-node createaddress.ts
+bun updateSchema.ts
+bun createdata.ts
+bun createweb.ts
+bun createaddress.ts
 pause
