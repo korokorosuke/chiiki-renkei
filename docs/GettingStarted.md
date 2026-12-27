@@ -13,17 +13,19 @@
     - RECO_SECRET: シークレット (windowsは、createsecret.batで設定)
     - RECO_PRODUCTION: `production`
     - RECO_LOG_LEVEL: `info`
+    - RECO_DB_TYPE: `sqlite`
     - postgresqlの場合
-      - RECO_DB_TYPE: `postgresql`
       - RECO_PG_URL: `postgres://user:password@hostname/dbname`
-    - Deno KVの場合
-      - RECO_KV_URL: `reco.db` (任意のファイルパス)
+    - sqliteの場合
+      - RECO_SQLITE_URL: `file:dbname.db` (任意のファイルパス)
+1. スクリプトの実行
+   ```bash
+   bun ./scripts/updateSchema.ts
+   ```
 1. データベースを初期化
    ```bash
-   echo -postgresqlの場合---
    bun run drizzle generate
    bun run drizzle push
-   echo -------------------
 
    ./scripts/createdata.bat
    ```
